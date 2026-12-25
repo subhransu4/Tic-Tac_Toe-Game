@@ -1,0 +1,133 @@
+# TicTac Pro
+
+A modern, premium Tic-Tac-Toe web application crafted with a sleek SaaS-dashboard aesthetic, glassmorphism UI, animated SVG gameplay, an unbeatable **Minimax AI** engine (with alpha-beta pruning), procedural Web Audio sound effects, detailed match analytics, and full `localStorage` persistence — built with **zero frameworks** and **zero build steps**.
+
+---
+
+## Features
+
+- **Premium Responsive UI**
+  - Deep navy dark theme by default with subtle blue & purple ambient gradients and glassmorphism cards.
+  - Built-in **Dark / Light theme toggle** persisted across sessions.
+  - Animated SVG strokes for `X` and `O`, hover ghost previews, pulsing winning cells, animated SVG winning beam, and celebratory confetti bursts.
+  - Brief smooth splash loader and responsive navigation bar with mobile drawer menu.
+- **Two Complete Game Modes**
+  - **Player vs Player (PvP):** Local pass-and-play duels with clear active-turn highlights.
+  - **Player vs Computer (AI):** Choose to play as `X` or `O` with automatic symbol assignment and three difficulty tiers:
+    - **Easy:** Relaxed random play with occasional winning moves.
+    - **Medium:** Blocks immediate threats, grabs wins, and blends optimal and casual decisions.
+    - **Impossible:** Unbeatable **Minimax algorithm** enhanced with alpha-beta pruning and depth-weighted scoring.
+- **Persistent Scoreboard & Match History**
+  - Tracks Player `X` wins, Player `O` wins, draws, current match status, and win streaks.
+  - Automatically saves scores, preferences, streaks, and up to 60 match snapshots in `localStorage` (with graceful in-memory fallback if storage is unavailable).
+  - Dedicated **Stats** view featuring an SVG outcome donut chart, AI difficulty breakdown, and PvP vs AI split.
+  - Filterable **History** view with mini-board snapshots, win-line highlights, per-entry deletion, and clear-all confirmation.
+- **Audio & Accessibility**
+  - Procedural **Web Audio API** sound effects (move ticks, invalid move thud, win fanfare, draw chime, UI clicks) with instant mute/unmute toggle.
+  - Keyboard shortcuts: `1–9` to place marks, `R` for a new round, `M` to mute/unmute, and `Escape` to close modals.
+  - Full ARIA roles/labels and `prefers-reduced-motion` support.
+- **Zero-Dependency Local Run**
+  - Works offline out of the box — simply open `index.html` in any modern browser.
+
+---
+
+## Technologies Used
+
+- **HTML5** — Semantic structure and accessible landmarks
+- **CSS3** — Custom properties (design tokens), glassmorphism, CSS Grid/Flexbox, keyframe animations, responsive breakpoints
+- **Vanilla JavaScript (ES6+)** — Modular IIFE architecture (`storage.js`, `sound.js`, `ai.js`, `game.js`, `app.js`)
+- **Web Audio API** — Synthesized SFX without external audio files
+- **Inline SVG & HTML5 Canvas** — Crisp Lucide-style icons, animated game marks, winning line overlay, analytics donut chart, and confetti celebration
+- **LocalStorage API** — Client-side persistence for scores, history, streaks, and preferences
+
+---
+
+## Screenshots
+
+> Replace these placeholders with actual screenshots of your deployment.
+
+| Landing Screen (Dark) | Game Arena |
+| :---: | :---: |
+| ![Landing Screen Placeholder](./docs/screenshot-home.png) | ![Game Arena Placeholder](./docs/screenshot-arena.png) |
+
+| Statistics Dashboard | Light Theme |
+| :---: | :---: |
+| ![Statistics Placeholder](./docs/screenshot-stats.png) | ![Light Theme Placeholder](./docs/screenshot-light.png) |
+
+---
+
+## Project Structure
+
+```text
+TicTac-Pro/
+├── index.html          # Main HTML5 shell, views, modals & inline SVG branding
+├── css/
+│   └── styles.css      # Theme tokens, glassmorphism UI, animations & responsive rules
+├── js/
+│   ├── storage.js      # Safe LocalStorage wrapper with validation & fallback
+│   ├── sound.js        # Web Audio API sound synthesizer
+│   ├── ai.js           # Easy / Medium / Impossible (Minimax + alpha-beta) AI
+│   ├── game.js         # Core game rules, win/draw detection & analytics engine
+│   └── app.js          # UI controller, DOM rendering, events & confetti
+├── .gitignore
+└── README.md
+```
+
+---
+
+## Getting Started / Installation
+
+No package manager, bundler, or backend server is required.
+
+1. **Clone the repository**
+   ```bash
+   git clone https://github.com/subhransu4/Tic-Tac_Toe-Game.git
+   cd Tic-Tac_Toe-Game
+   ```
+
+2. **Open in your browser**
+   - Double-click `index.html`, **or**
+   - Serve it locally with any static server, e.g.:
+     ```bash
+     # Python 3
+     python -m http.server 8080
+     ```
+     Then visit `http://localhost:8080`.
+
+---
+
+## How to Play
+
+1. Click **Play Now** on the home screen (or pick **Player vs Player** / **Impossible AI** directly).
+2. In **Game Setup**, select your mode:
+   - **PvP:** Two players take turns on the same device.
+   - **vs AI:** Pick whether you play as **X** (moves first) or **O** (AI moves first), and choose **Easy**, **Medium**, or **Impossible**.
+3. Click any empty square (or press keys `1–9`) to place your mark.
+4. Connect **3 marks in a row** horizontally, vertically, or diagonally to win. Filling all 9 cells with no winner results in a draw.
+5. Use **New Game** (`R`) to start the next round while keeping scores, or **Reset Score** to clear counts (with confirmation).
+6. Explore the **Stats** and **History** tabs in the navigation bar to review win rates, streaks, and past board snapshots.
+
+---
+
+## Future Improvements
+
+- Custom player names & avatars for PvP mode
+- Best-of-3 / Best-of-5 tournament series mode
+- Optional 4×4 and 5×5 grid variants (connect-4 style)
+- Online multiplayer using WebRTC / WebSockets
+- Match move-by-move replay scrubber inside the History tab
+- Export / import match history as JSON
+
+---
+
+## Author
+
+**Subhransu**
+- GitHub: [@subhransu4](https://github.com/subhransu4)
+- Repository: [Tic-Tac_Toe-Game](https://github.com/subhransu4/Tic-Tac_Toe-Game)
+
+---
+
+## License
+
+This project is open source and available under the [MIT License](https://opensource.org/licenses/MIT).
