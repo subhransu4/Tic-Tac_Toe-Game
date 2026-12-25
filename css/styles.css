@@ -3212,3 +3212,22 @@ body.audio-playing[data-audio-mood="draw"] .bg-orb-3 {
     text-align: center;
   }
 }
+
+/* 5-column soundtrack preview grid & menu mood orb tint */
+.track-pills-5 {
+  grid-template-columns: repeat(5, 1fr);
+}
+
+body.audio-playing[data-audio-mood="menu"] .bg-orb-2 {
+  background: radial-gradient(circle, rgba(139, 92, 246, 0.56), transparent 70%);
+}
+
+.audio-modal-glow[data-mood="menu"] {
+  background: radial-gradient(circle, #7c3aed, transparent 70%);
+}
+
+@media (max-width: 460px) {
+  .track-pills-5 {
+    grid-template-columns: repeat(3, 1fr);
+  }
+}

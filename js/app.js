@@ -46,6 +46,7 @@
     init() {
       this.persisted = Storage.load();
       Sound.applyPreferences(this.persisted.preferences.audio);
+      Sound.preloadAll();
       this.cacheDOM();
       this.applyTheme(this.persisted.preferences.theme, false);
       this.syncAudioUI(Sound.getStatus());
@@ -280,7 +281,7 @@
       this.dom.heroPlayNowBtn.addEventListener('click', () => {
         Sound.unlock();
         Sound.playGameStart();
-        Sound.playTrack('gameplay', { fadeIn: 0.9 });
+        Sound.playTrack('gameplay', { fadeIn: 800, fadeOut: 450 });
         this.switchView('play');
         this.maybeTriggerAiMove();
       });
@@ -289,7 +290,7 @@
         Sound.unlock();
         Sound.playGameStart();
         this.setMode('ai');
-        Sound.playTrack('gameplay', { fadeIn: 0.9 });
+        Sound.playTrack('gameplay', { fadeIn: 800, fadeOut: 450 });
         this.switchView('play');
       });
 
@@ -303,7 +304,7 @@
             this.persisted.preferences.difficulty = diff;
           }
           this.setMode(mode, true);
-          Sound.playTrack('gameplay', { fadeIn: 0.9 });
+          Sound.playTrack('gameplay', { fadeIn: 800, fadeOut: 450 });
           this.switchView('play');
         });
       });
@@ -374,7 +375,7 @@
           if (Sound.getPreferences().muted) {
             Sound.setMuted(false);
           }
-          Sound.playTrack(track, { fadeIn: 0.45, fadeOut: 0.4, forceRestart: true });
+          Sound.playTrack(track, { fadeIn: 450, fadeOut: 320, forceRestart: true });
           this.saveAudioPreferences();
         });
       });
@@ -614,15 +615,24 @@
 
       if (viewName === 'stats') {
         this.renderStats();
+        if (Sound.getStatus().trackId !== 'menu') {
+          Sound.playTrack('menu', { fadeIn: 650, fadeOut: 420 });
+        }
       } else if (viewName === 'history') {
         this.renderHistoryFull();
+        if (Sound.getStatus().trackId !== 'menu') {
+          Sound.playTrack('menu', { fadeIn: 650, fadeOut: 420 });
+        }
       } else if (viewName === 'home') {
         this.renderHomeMetrics();
+        if (Sound.getStatus().trackId !== 'menu') {
+          Sound.playTrack('menu', { fadeIn: 650, fadeOut: 420 });
+        }
       } else if (viewName === 'play') {
         this.renderBoard();
         this.renderStatus();
         if (this.match.status === 'playing' && Sound.getStatus().trackId !== 'gameplay') {
-          Sound.playTrack('gameplay', { fadeIn: 0.75, fadeOut: 0.5 });
+          Sound.playTrack('gameplay', { fadeIn: 750, fadeOut: 450 });
         }
         this.maybeTriggerAiMove();
       }
@@ -806,7 +816,7 @@
       this.renderScoreboard();
 
       if (!silent) {
-        Sound.playTrack('gameplay', { fadeIn: 0.75, fadeOut: 0.55 });
+        Sound.playTrack('gameplay', { fadeIn: 700, fadeOut: 450 });
       }
 
       if (!silent && this.match.mode === 'ai' && Game.isAiTurn(this.match)) {
@@ -1077,14 +1087,13 @@
         outcome.winner !== this.match.playerSymbol;
 
       if (outcome.status === 'draw') {
-        Sound.playDraw();
-        Sound.playTrack('draw', { fadeIn: 0.25, fadeOut: 0.45, forceRestart: true });
+        Sound.playTrack('draw', { fadeIn: 120, fadeOut: 380, forceRestart: true });
       } else if (isAiLoss) {
         Sound.playLose();
-        Sound.playTrack('defeat', { fadeIn: 0.9, fadeOut: 0.65, forceRestart: true });
+        Sound.playTrack('defeat', { fadeIn: 850, fadeOut: 480, forceRestart: true });
       } else {
         Sound.playWin();
-        Sound.playTrack('victory', { fadeIn: 0.5, fadeOut: 0.5, forceRestart: true });
+        Sound.playTrack('victory', { fadeIn: 450, fadeOut: 400, forceRestart: true });
         this.launchConfetti(outcome.winner);
       }
 

@@ -29,10 +29,10 @@ Play it now at **[https://xoverse.vercel.app/](https://xoverse.vercel.app/)**
   - Automatically saves scores, preferences, streaks, and up to 60 match snapshots in `localStorage` (with graceful in-memory fallback if storage is unavailable).
   - Dedicated **Stats** view featuring an SVG outcome donut chart, AI difficulty breakdown, and PvP vs AI split.
   - Filterable **History** view with mini-board snapshots, win-line highlights, per-entry deletion, and clear-all confirmation.
-- **Cinematic Synthwave Audio & Accessibility**
-  - Original procedural **Web Audio API** dark synthwave soundtrack (`Midnight Grid` gameplay lounge, `Neon Triumph` victory synth-pop, `Velvet Echoes` ambient defeat, `Static Horizon` draw cue) with mastering compressor, stereo plate reverb, and ping-pong delay.
-  - Individual futuristic electronic SFX for clicks, navigation, game start, `X`/`O` moves, invalid moves, wins, losses, draws, and restarts.
-  - Animated navbar equalizer pill & **Audio Studio** panel with separate **Master / Music / SFX** volume sliders, Music & SFX switches, soundtrack preview buttons, Mute All, and `localStorage` persistence.
+- **Soundtrack Management & Audio Studio**
+  - Original dark atmospheric electronic & psychedelic trap soundtrack stored in `assets/audio/` (`menu-bgm.mp3`, `gameplay-bgm.mp3`, `victory-bgm.mp3`, `defeat-bgm.mp3`, `draw-sfx.mp3`, `click-sfx.mp3`, `place-x.mp3`, `place-o.mp3`, `win-sfx.mp3`).
+  - Reusable `AudioManager` with preloading, pooled SFX, sequential fade-out -> fade-in transitions (zero overlapping tracks), gameplay volume attenuation (`0.72×` menu level), visibility pause/resume, and mobile autoplay unlock.
+  - Animated navbar equalizer pill & **Audio Studio** panel with separate **Master / Music / SFX** volume sliders, Music & SFX switches, soundtrack preview buttons (`Menu`, `Play`, `Victory`, `Defeat`, `Draw`), Mute All, and `localStorage` persistence.
   - Keyboard shortcuts: `1–9` to place marks, `R` for a new round, `M` to mute/unmute, and `Escape` to close modals.
   - Full ARIA roles/labels and `prefers-reduced-motion` support.
 - **Zero-Dependency Local Run**
@@ -68,11 +68,14 @@ Play it now at **[https://xoverse.vercel.app/](https://xoverse.vercel.app/)**
 ```text
 TicTac-Pro/
 ├── index.html          # Main HTML5 shell, views, modals & inline SVG branding
+├── assets/
+│   └── audio/          # 9 original stereo MP3 soundtrack & SFX files
+├── docs/               # README screenshots
 ├── css/
 │   └── styles.css      # Theme tokens, glassmorphism UI, animations & responsive rules
 ├── js/
 │   ├── storage.js      # Safe LocalStorage wrapper with validation & fallback
-│   ├── sound.js        # Web Audio API sound synthesizer
+│   ├── sound.js        # Reusable AudioManager (preloading, fades, SFX pooling)
 │   ├── ai.js           # Easy / Medium / Impossible (Minimax + alpha-beta) AI
 │   ├── game.js         # Core game rules, win/draw detection & analytics engine
 │   └── app.js          # UI controller, DOM rendering, events & confetti
