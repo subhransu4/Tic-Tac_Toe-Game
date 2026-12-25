@@ -3231,3 +3231,19 @@ body.audio-playing[data-audio-mood="menu"] .bg-orb-2 {
     grid-template-columns: repeat(3, 1fr);
   }
 }
+
+/* Gentle attention pulse when browser autoplay policy awaits first tap */
+.audio-pill.needs-tap {
+  border-color: rgba(56, 189, 248, 0.55);
+  animation: audioTapPulse 1.8s ease-in-out infinite;
+}
+
+.audio-pill.needs-tap .audio-pill-status {
+  color: var(--accent-cyan);
+  font-weight: 600;
+}
+
+@keyframes audioTapPulse {
+  0%, 100% { box-shadow: 0 0 0 0 rgba(56, 189, 248, 0.35); }
+  50% { box-shadow: 0 0 0 6px rgba(56, 189, 248, 0); }
+}

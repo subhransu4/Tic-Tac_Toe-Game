@@ -64,6 +64,10 @@
       this.syncSetupControls();
       this.renderAll();
 
+      // Start background music immediately when opening the game link
+      // (browsers that block unmuted autoplay will trigger seamlessly on first tap/click)
+      Sound.autoStart('menu');
+
       // Dismiss splash smoothly once initial frame paints
       const reduceMotion = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
       const delay = reduceMotion ? 0 : 480;
@@ -309,12 +313,25 @@
         });
       });
 
-      // Unlock mobile & desktop Web Audio on first user interaction
-      const unlockOnce = () => {
+      // Robust mobile & desktop autoplay unlock: keep listening until playback actually unlocks
+      const unlockEvents = ['pointerdown', 'touchend', 'click', 'keydown'];
+      const handleFirstUnlock = () => {
+        const st = Sound.getStatus();
+        if (st.isPlaying || st.muted || !st.musicEnabled) {
+          if (st.isPlaying) {
+            unlockEvents.forEach((evt) => document.removeEventListener(evt, handleFirstUnlock));
+          }
+          return;
+        }
         Sound.unlock();
       };
-      ['pointerdown', 'touchstart', 'keydown'].forEach((evt) => {
-        document.addEventListener(evt, unlockOnce, { once: true, passive: true });
+      unlockEvents.forEach((evt) => {
+        document.addEventListener(evt, handleFirstUnlock, { passive: true });
+      });
+      Sound.onStateChange((st) => {
+        if (st.isPlaying) {
+          unlockEvents.forEach((evt) => document.removeEventListener(evt, handleFirstUnlock));
+        }
       });
 
       // Theme & Audio Studio
@@ -677,6 +694,7 @@
       // Navbar animated music pill
       this.dom.audioPanelBtn.classList.toggle('is-playing', status.isPlaying);
       this.dom.audioPanelBtn.classList.toggle('is-muted', status.muted);
+      this.dom.audioPanelBtn.classList.toggle('needs-tap', Boolean(status.autoplayBlocked));
       this.dom.navEqBars.classList.toggle('is-active', status.isPlaying);
       this.dom.navTrackTitle.textContent = status.title;
       this.dom.navTrackStatus.textContent = status.isPlaying
@@ -685,9 +703,11 @@
           ? 'Muted'
           : !status.musicEnabled
             ? 'Music Off'
-            : !status.unlocked
-              ? 'Tap to enable'
-              : 'Paused';
+            : status.autoplayBlocked
+              ? 'Tap to play'
+              : !status.unlocked
+                ? 'Starting...'
+                : 'Paused';
 
       // Body ambient mood reaction
       document.body.classList.toggle('audio-playing', status.isPlaying);

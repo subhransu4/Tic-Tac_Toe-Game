@@ -105,6 +105,8 @@
       this.synthCtx = null;
 
       this.unlocked = false;
+      this.autoplayBlocked = false;
+      this.manualPause = false;
       this.currentTrack = null;
       this.desiredTrack = 'menu';
       this.isPlaying = false;
@@ -209,6 +211,7 @@
 
       return {
         unlocked: this.unlocked,
+        autoplayBlocked: this.autoplayBlocked && !this.state.muted && this.state.musicEnabled && !this.manualPause,
         isPlaying: this.isPlaying && !this.state.muted && this.state.musicEnabled,
         rawPlaying: this.isPlaying,
         trackId: meta.id,
@@ -271,8 +274,9 @@
         this.emitState();
         return;
       }
+      this.manualPause = false;
       this.syncActiveVolume();
-      if (this.state.musicEnabled && this.unlocked && this.desiredTrack && TRACK_META[this.desiredTrack]?.loop) {
+      if (this.state.musicEnabled && this.desiredTrack && TRACK_META[this.desiredTrack]?.loop) {
         this.playTrack(this.desiredTrack, { fadeIn: 600, fadeOut: 250 });
       }
       this.emitState();
@@ -282,8 +286,11 @@
       this.state.musicEnabled = Boolean(enabled);
       if (!this.state.musicEnabled) {
         this.stopMusic(450);
-      } else if (this.unlocked && !this.state.muted && this.desiredTrack && TRACK_META[this.desiredTrack]?.loop) {
-        this.playTrack(this.desiredTrack, { fadeIn: 750, fadeOut: 250 });
+      } else {
+        this.manualPause = false;
+        if (!this.state.muted && this.desiredTrack && TRACK_META[this.desiredTrack]?.loop) {
+          this.playTrack(this.desiredTrack, { fadeIn: 750, fadeOut: 250 });
+        }
       }
       this.emitState();
     }
@@ -310,10 +317,23 @@
       this.emitState();
     }
 
+    /**
+     * Attempts to start background music immediately on page load.
+     * If blocked by browser autoplay policy, marks autoplayBlocked=true so
+     * the very first user gesture anywhere on the page launches it seamlessly.
+     */
+    autoStart(trackId = 'menu') {
+      this.preloadAll();
+      this.desiredTrack = trackId;
+      if (this.state.muted || !this.state.musicEnabled || this.manualPause) {
+        this.emitState();
+        return;
+      }
+      this.playTrack(trackId, { fadeIn: 900, fadeOut: 0 });
+    }
+
     unlock() {
       this.preloadAll();
-      if (this.unlocked) return true;
-      this.unlocked = true;
 
       // Also unlock lightweight Web Audio context for subtle UI sweep fallbacks
       try {
@@ -328,13 +348,16 @@
         // Ignore
       }
 
-      if (this.state.musicEnabled && !this.state.muted && !this.isPlaying && this.desiredTrack) {
+      if (this.state.musicEnabled && !this.state.muted && !this.manualPause && !this.isPlaying && this.desiredTrack) {
         if (TRACK_META[this.desiredTrack]?.loop) {
-          this.playTrack(this.desiredTrack, { fadeIn: 850, fadeOut: 200 });
+          this.playTrack(this.desiredTrack, { fadeIn: 750, fadeOut: 150 });
         }
+      } else if (!this.unlocked) {
+        this.unlocked = true;
+        this.autoplayBlocked = false;
+        this.emitState();
       }
-      this.emitState();
-      return true;
+      return this.unlocked;
     }
 
     clearFade() {
@@ -471,6 +494,7 @@
         const onStarted = () => {
           if (token !== this.transitionToken) return;
           this.unlocked = true;
+          this.autoplayBlocked = false;
           this.currentTrack = trackId;
           this.isPlaying = true;
           this.emitState();
@@ -492,8 +516,9 @@
           playPromise
             .then(onStarted)
             .catch(() => {
-              // Blocked by browser autoplay policy — wait cleanly for next user gesture
+              // Blocked by browser autoplay policy — retry automatically on first gesture
               this.unlocked = false;
+              this.autoplayBlocked = true;
               this.isPlaying = false;
               this.currentTrack = null;
               this.emitState();
@@ -542,19 +567,22 @@
     }
 
     toggleMusicPlayPause() {
-      this.unlock();
       if (!this.state.musicEnabled) {
+        this.manualPause = false;
         this.setMusicEnabled(true);
         return true;
       }
       if (this.state.muted) {
+        this.manualPause = false;
         this.setMuted(false);
         return true;
       }
       if (this.isPlaying) {
+        this.manualPause = true;
         this.stopMusic(350);
         return false;
       }
+      this.manualPause = false;
       const target = this.desiredTrack && TRACK_META[this.desiredTrack]?.loop ? this.desiredTrack : 'menu';
       this.playTrack(target, { fadeIn: 600, fadeOut: 200 });
       return true;
