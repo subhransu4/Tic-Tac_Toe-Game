@@ -22,6 +22,14 @@
         mode: 'pvp',
         difficulty: 'impossible',
         playerSymbol: 'X',
+        audio: {
+          muted: false,
+          musicEnabled: true,
+          sfxEnabled: true,
+          masterVolume: 0.78,
+          musicVolume: 0.62,
+          sfxVolume: 0.85,
+        },
       },
       streaks: {
         currentSymbol: null,
@@ -41,13 +49,21 @@
     return Number.isFinite(num) && num >= 0 ? Math.floor(num) : fallback;
   }
 
+  function toUnitFloat(val, fallback) {
+    const num = Number(val);
+    if (!Number.isFinite(num)) return fallback;
+    return Math.min(1, Math.max(0, num));
+  }
+
   function sanitizeState(raw) {
     const defaults = createDefaultState();
     if (!isPlainObject(raw)) return defaults;
 
     const scores = isPlainObject(raw.scores) ? raw.scores : {};
     const prefs = isPlainObject(raw.preferences) ? raw.preferences : {};
+    const rawAudio = isPlainObject(prefs.audio) ? prefs.audio : {};
     const streaks = isPlainObject(raw.streaks) ? raw.streaks : {};
+    const legacySound = typeof prefs.soundEnabled === 'boolean' ? prefs.soundEnabled : defaults.preferences.soundEnabled;
 
     const validModes = ['pvp', 'ai'];
     const validDiffs = ['easy', 'medium', 'impossible'];
@@ -85,10 +101,18 @@
       },
       preferences: {
         theme: validThemes.includes(prefs.theme) ? prefs.theme : defaults.preferences.theme,
-        soundEnabled: typeof prefs.soundEnabled === 'boolean' ? prefs.soundEnabled : defaults.preferences.soundEnabled,
+        soundEnabled: legacySound,
         mode: validModes.includes(prefs.mode) ? prefs.mode : defaults.preferences.mode,
         difficulty: validDiffs.includes(prefs.difficulty) ? prefs.difficulty : defaults.preferences.difficulty,
         playerSymbol: validSymbols.includes(prefs.playerSymbol) ? prefs.playerSymbol : defaults.preferences.playerSymbol,
+        audio: {
+          muted: typeof rawAudio.muted === 'boolean' ? rawAudio.muted : !legacySound,
+          musicEnabled: typeof rawAudio.musicEnabled === 'boolean' ? rawAudio.musicEnabled : defaults.preferences.audio.musicEnabled,
+          sfxEnabled: typeof rawAudio.sfxEnabled === 'boolean' ? rawAudio.sfxEnabled : defaults.preferences.audio.sfxEnabled,
+          masterVolume: toUnitFloat(rawAudio.masterVolume, defaults.preferences.audio.masterVolume),
+          musicVolume: toUnitFloat(rawAudio.musicVolume, defaults.preferences.audio.musicVolume),
+          sfxVolume: toUnitFloat(rawAudio.sfxVolume, defaults.preferences.audio.sfxVolume),
+        },
       },
       streaks: {
         currentSymbol: validSymbols.includes(streaks.currentSymbol) ? streaks.currentSymbol : null,

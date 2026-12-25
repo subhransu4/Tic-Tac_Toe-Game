@@ -45,12 +45,16 @@
 
     init() {
       this.persisted = Storage.load();
-      Sound.setEnabled(this.persisted.preferences.soundEnabled);
+      Sound.applyPreferences(this.persisted.preferences.audio);
       this.cacheDOM();
       this.applyTheme(this.persisted.preferences.theme, false);
-      this.updateSoundButton();
+      this.syncAudioUI(Sound.getStatus());
       this.buildBoardCells();
       this.bindEvents();
+
+      Sound.onStateChange((status) => {
+        this.syncAudioUI(status);
+      });
 
       const prefs = this.persisted.preferences;
       this.match = Game.createMatchState(prefs.mode, prefs.playerSymbol, prefs.difficulty);
@@ -87,8 +91,32 @@
           stats: q('view-stats'),
           history: q('view-history'),
         },
+        audioPanelBtn: q('audio-panel-btn'),
+        navEqBars: q('nav-eq-bars'),
+        navTrackTitle: q('nav-track-title'),
+        navTrackStatus: q('nav-track-status'),
         soundToggleBtn: q('sound-toggle-btn'),
         themeToggleBtn: q('theme-toggle-btn'),
+
+        // Audio Studio Modal
+        audioModal: q('audio-modal'),
+        audioModalGlow: q('audio-modal-glow'),
+        audioModalCloseBtn: q('audio-modal-close-btn'),
+        modalEqBars: q('modal-eq-bars'),
+        npEyebrow: q('np-eyebrow'),
+        npTrackTitle: q('np-track-title'),
+        npTrackStatus: q('np-track-status'),
+        npPlayPauseBtn: q('np-play-pause-btn'),
+        trackPreviewBtns: document.querySelectorAll('[data-preview-track]'),
+        audioMusicToggle: q('audio-music-toggle'),
+        audioSfxToggle: q('audio-sfx-toggle'),
+        volMaster: q('vol-master'),
+        volMasterVal: q('vol-master-val'),
+        volMusic: q('vol-music'),
+        volMusicVal: q('vol-music-val'),
+        volSfx: q('vol-sfx'),
+        volSfxVal: q('vol-sfx-val'),
+        audioMuteAllBtn: q('audio-mute-all-btn'),
 
         // Home
         heroPlayNowBtn: q('hero-play-now-btn'),
@@ -216,20 +244,20 @@
     bindEvents() {
       // Navigation
       this.dom.brandHomeBtn.addEventListener('click', () => {
-        Sound.playClick();
+        Sound.playNav();
         this.switchView('home');
       });
 
       this.dom.navLinks.forEach((btn) => {
         btn.addEventListener('click', () => {
-          Sound.playClick();
+          Sound.playNav();
           this.switchView(btn.dataset.view);
         });
       });
 
       this.dom.mobileNavLinks.forEach((btn) => {
         btn.addEventListener('click', () => {
-          Sound.playClick();
+          Sound.playNav();
           this.switchView(btn.dataset.view);
           this.toggleMobileDrawer(false);
         });
@@ -237,57 +265,153 @@
 
       this.dom.mobileMenuBtn.addEventListener('click', () => {
         const open = !this.dom.mobileDrawer.classList.contains('is-open');
+        Sound.playNav();
         this.toggleMobileDrawer(open);
       });
 
       document.querySelectorAll('[data-goto]').forEach((btn) => {
         btn.addEventListener('click', () => {
-          Sound.playClick();
+          Sound.playNav();
           this.switchView(btn.dataset.goto);
         });
       });
 
       // Home CTAs
       this.dom.heroPlayNowBtn.addEventListener('click', () => {
-        Sound.playClick();
+        Sound.unlock();
+        Sound.playGameStart();
+        Sound.playTrack('gameplay', { fadeIn: 0.9 });
         this.switchView('play');
         this.maybeTriggerAiMove();
       });
 
       this.dom.heroVsAiBtn.addEventListener('click', () => {
-        Sound.playClick();
+        Sound.unlock();
+        Sound.playGameStart();
         this.setMode('ai');
+        Sound.playTrack('gameplay', { fadeIn: 0.9 });
         this.switchView('play');
       });
 
       this.dom.heroLaunchCards.forEach((card) => {
         card.addEventListener('click', () => {
-          Sound.playClick();
+          Sound.unlock();
+          Sound.playGameStart();
           const mode = card.dataset.launchMode;
           const diff = card.dataset.launchDifficulty;
           if (diff) {
             this.persisted.preferences.difficulty = diff;
           }
           this.setMode(mode, true);
+          Sound.playTrack('gameplay', { fadeIn: 0.9 });
           this.switchView('play');
         });
       });
 
-      // Theme & Sound
+      // Unlock mobile & desktop Web Audio on first user interaction
+      const unlockOnce = () => {
+        Sound.unlock();
+      };
+      ['pointerdown', 'touchstart', 'keydown'].forEach((evt) => {
+        document.addEventListener(evt, unlockOnce, { once: true, passive: true });
+      });
+
+      // Theme & Audio Studio
       this.dom.themeToggleBtn.addEventListener('click', () => {
         Sound.playClick();
         const nextTheme = this.persisted.preferences.theme === 'dark' ? 'light' : 'dark';
         this.applyTheme(nextTheme, true);
       });
 
+      this.dom.audioPanelBtn.addEventListener('click', () => {
+        Sound.unlock();
+        Sound.playNav();
+        this.syncAudioUI(Sound.getStatus());
+        this.dom.audioModal.hidden = false;
+      });
+
+      this.dom.audioModalCloseBtn.addEventListener('click', () => {
+        Sound.playClick();
+        this.hideModal(this.dom.audioModal);
+      });
+
+      this.dom.audioModal.addEventListener('click', (e) => {
+        if (e.target === this.dom.audioModal) {
+          this.hideModal(this.dom.audioModal);
+        }
+      });
+
       this.dom.soundToggleBtn.addEventListener('click', () => {
-        const next = !this.persisted.preferences.soundEnabled;
-        this.persisted.preferences.soundEnabled = next;
-        Sound.setEnabled(next);
-        this.updateSoundButton();
-        this.persist();
+        Sound.unlock();
+        const nextMuted = !Sound.getPreferences().muted;
+        Sound.setMuted(nextMuted);
+        this.saveAudioPreferences();
+        if (!nextMuted) Sound.playClick();
+        this.showToast(nextMuted ? 'Audio muted' : 'Audio unmuted', 'info');
+      });
+
+      this.dom.audioMuteAllBtn.addEventListener('click', () => {
+        Sound.unlock();
+        const nextMuted = !Sound.getPreferences().muted;
+        Sound.setMuted(nextMuted);
+        this.saveAudioPreferences();
+        if (!nextMuted) Sound.playClick();
+      });
+
+      this.dom.npPlayPauseBtn.addEventListener('click', () => {
+        Sound.playClick();
+        Sound.toggleMusicPlayPause();
+        this.saveAudioPreferences();
+      });
+
+      this.dom.trackPreviewBtns.forEach((btn) => {
+        btn.addEventListener('click', () => {
+          Sound.unlock();
+          const track = btn.dataset.previewTrack;
+          if (!Sound.getPreferences().musicEnabled) {
+            Sound.setMusicEnabled(true);
+          }
+          if (Sound.getPreferences().muted) {
+            Sound.setMuted(false);
+          }
+          Sound.playTrack(track, { fadeIn: 0.45, fadeOut: 0.4, forceRestart: true });
+          this.saveAudioPreferences();
+        });
+      });
+
+      this.dom.audioMusicToggle.addEventListener('click', () => {
+        Sound.unlock();
+        const next = !Sound.getPreferences().musicEnabled;
+        Sound.setMusicEnabled(next);
+        this.saveAudioPreferences();
+        Sound.playClick();
+      });
+
+      this.dom.audioSfxToggle.addEventListener('click', () => {
+        Sound.unlock();
+        const next = !Sound.getPreferences().sfxEnabled;
+        Sound.setSfxEnabled(next);
+        this.saveAudioPreferences();
         if (next) Sound.playClick();
-        this.showToast(next ? 'Sound effects enabled' : 'Sound effects muted', 'info');
+      });
+
+      this.dom.volMaster.addEventListener('input', (e) => {
+        Sound.setMasterVolume(Number(e.target.value) / 100);
+        this.saveAudioPreferences();
+      });
+
+      this.dom.volMusic.addEventListener('input', (e) => {
+        Sound.setMusicVolume(Number(e.target.value) / 100);
+        this.saveAudioPreferences();
+      });
+
+      this.dom.volSfx.addEventListener('input', (e) => {
+        Sound.setSfxVolume(Number(e.target.value) / 100);
+        this.saveAudioPreferences();
+      });
+
+      this.dom.volSfx.addEventListener('change', () => {
+        Sound.playClick();
       });
 
       // Setup Controls
@@ -314,12 +438,12 @@
 
       // Game Buttons
       this.dom.newGameBtn.addEventListener('click', () => {
-        Sound.playClick();
+        Sound.playRestart();
         this.startNewRound();
       });
 
       this.dom.boardPlayAgainBtn.addEventListener('click', () => {
-        Sound.playClick();
+        Sound.playRestart();
         this.startNewRound();
       });
 
@@ -380,7 +504,7 @@
 
       // Game Over Modal
       this.dom.modalPlayAgainBtn.addEventListener('click', () => {
-        Sound.playClick();
+        Sound.playRestart();
         this.hideModal(this.dom.gameoverModal);
         this.startNewRound();
       });
@@ -424,6 +548,10 @@
 
     handleKeydown(e) {
       if (e.key === 'Escape') {
+        if (!this.dom.audioModal.hidden) {
+          this.hideModal(this.dom.audioModal);
+          return;
+        }
         if (!this.dom.confirmModal.hidden) {
           this.hideModal(this.dom.confirmModal);
           return;
@@ -493,6 +621,9 @@
       } else if (viewName === 'play') {
         this.renderBoard();
         this.renderStatus();
+        if (this.match.status === 'playing' && Sound.getStatus().trackId !== 'gameplay') {
+          Sound.playTrack('gameplay', { fadeIn: 0.75, fadeOut: 0.5 });
+        }
         this.maybeTriggerAiMove();
       }
 
@@ -513,11 +644,77 @@
       }
     },
 
+    saveAudioPreferences() {
+      const audioPrefs = Sound.getPreferences();
+      this.persisted.preferences.audio = audioPrefs;
+      this.persisted.preferences.soundEnabled = !audioPrefs.muted;
+      this.persist();
+    },
+
     updateSoundButton() {
-      const enabled = this.persisted.preferences.soundEnabled;
-      this.dom.soundToggleBtn.classList.toggle('is-muted', !enabled);
-      this.dom.soundToggleBtn.setAttribute('aria-pressed', String(enabled));
-      this.dom.soundToggleBtn.title = enabled ? 'Mute Sound (M)' : 'Unmute Sound (M)';
+      const status = Sound.getStatus();
+      this.dom.soundToggleBtn.classList.toggle('is-muted', status.muted);
+      this.dom.soundToggleBtn.setAttribute('aria-pressed', String(!status.muted));
+      this.dom.soundToggleBtn.title = status.muted ? 'Unmute Audio (M)' : 'Mute All Audio (M)';
+    },
+
+    syncAudioUI(status) {
+      if (!this.dom.audioPanelBtn) return;
+
+      // Global mute button
+      this.updateSoundButton();
+
+      // Navbar animated music pill
+      this.dom.audioPanelBtn.classList.toggle('is-playing', status.isPlaying);
+      this.dom.audioPanelBtn.classList.toggle('is-muted', status.muted);
+      this.dom.navEqBars.classList.toggle('is-active', status.isPlaying);
+      this.dom.navTrackTitle.textContent = status.title;
+      this.dom.navTrackStatus.textContent = status.isPlaying
+        ? 'Playing'
+        : status.muted
+          ? 'Muted'
+          : !status.musicEnabled
+            ? 'Music Off'
+            : !status.unlocked
+              ? 'Tap to enable'
+              : 'Paused';
+
+      // Body ambient mood reaction
+      document.body.classList.toggle('audio-playing', status.isPlaying);
+      document.body.setAttribute('data-audio-mood', status.mood);
+
+      // Audio Studio Modal
+      this.dom.audioModalGlow.setAttribute('data-mood', status.mood);
+      this.dom.modalEqBars.classList.toggle('is-active', status.isPlaying);
+      this.dom.npEyebrow.textContent = status.isPlaying ? 'NOW PLAYING' : status.muted ? 'MUTED' : !status.musicEnabled ? 'MUSIC OFF' : 'READY';
+      this.dom.npTrackTitle.textContent = status.title;
+      this.dom.npTrackStatus.textContent = status.statusLabel;
+      this.dom.npPlayPauseBtn.classList.toggle('is-playing', status.isPlaying);
+
+      this.dom.trackPreviewBtns.forEach((btn) => {
+        btn.classList.toggle('active', btn.dataset.previewTrack === status.trackId);
+      });
+
+      this.dom.audioMusicToggle.setAttribute('aria-checked', String(status.musicEnabled));
+      this.dom.audioSfxToggle.setAttribute('aria-checked', String(status.sfxEnabled));
+
+      const masterPct = Math.round(status.masterVolume * 100);
+      const musicPct = Math.round(status.musicVolume * 100);
+      const sfxPct = Math.round(status.sfxVolume * 100);
+
+      this.dom.volMaster.value = String(masterPct);
+      this.dom.volMaster.style.setProperty('--pct', `${masterPct}%`);
+      this.dom.volMasterVal.textContent = `${masterPct}%`;
+
+      this.dom.volMusic.value = String(musicPct);
+      this.dom.volMusic.style.setProperty('--pct', `${musicPct}%`);
+      this.dom.volMusicVal.textContent = `${musicPct}%`;
+
+      this.dom.volSfx.value = String(sfxPct);
+      this.dom.volSfx.style.setProperty('--pct', `${sfxPct}%`);
+      this.dom.volSfxVal.textContent = `${sfxPct}%`;
+
+      this.dom.audioMuteAllBtn.textContent = status.muted ? 'Unmute All' : 'Mute All';
     },
 
     persist() {
@@ -607,6 +804,10 @@
       this.resetBoardCells();
       this.renderStatus();
       this.renderScoreboard();
+
+      if (!silent) {
+        Sound.playTrack('gameplay', { fadeIn: 0.75, fadeOut: 0.55 });
+      }
 
       if (!silent && this.match.mode === 'ai' && Game.isAiTurn(this.match)) {
         this.maybeTriggerAiMove();
@@ -877,10 +1078,13 @@
 
       if (outcome.status === 'draw') {
         Sound.playDraw();
+        Sound.playTrack('draw', { fadeIn: 0.25, fadeOut: 0.45, forceRestart: true });
       } else if (isAiLoss) {
         Sound.playLose();
+        Sound.playTrack('defeat', { fadeIn: 0.9, fadeOut: 0.65, forceRestart: true });
       } else {
         Sound.playWin();
+        Sound.playTrack('victory', { fadeIn: 0.5, fadeOut: 0.5, forceRestart: true });
         this.launchConfetti(outcome.winner);
       }
 

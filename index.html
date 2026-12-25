@@ -91,7 +91,16 @@
         </nav>
 
         <div class="nav-actions">
-          <button type="button" class="icon-btn" id="sound-toggle-btn" aria-label="Toggle sound effects" aria-pressed="true" title="Toggle Sound (M)">
+          <button type="button" class="audio-pill" id="audio-panel-btn" aria-label="Open audio settings" aria-haspopup="dialog" aria-controls="audio-modal" title="Audio Studio Settings">
+            <span class="eq-bars" id="nav-eq-bars" aria-hidden="true">
+              <span></span><span></span><span></span><span></span>
+            </span>
+            <span class="audio-pill-meta">
+              <span class="audio-pill-title" id="nav-track-title">Midnight Grid</span>
+              <span class="audio-pill-status" id="nav-track-status">Tap to enable</span>
+            </span>
+          </button>
+          <button type="button" class="icon-btn" id="sound-toggle-btn" aria-label="Mute or unmute all audio" aria-pressed="true" title="Mute / Unmute All (M)">
             <svg class="icon icon-sound-on" viewBox="0 0 24 24" aria-hidden="true"><path d="M11 5L6 9H2v6h4l5 4V5z"/><path d="M15.5 8.5a5 5 0 0 1 0 7"/><path d="M18.8 5.2a9 9 0 0 1 0 13.6"/></svg>
             <svg class="icon icon-sound-off" viewBox="0 0 24 24" aria-hidden="true"><path d="M11 5L6 9H2v6h4l5 4V5z"/><path d="M23 9l-6 6"/><path d="M17 9l6 6"/></svg>
           </button>
@@ -697,6 +706,103 @@
       <div class="modal-actions">
         <button type="button" class="btn btn-secondary" id="confirm-cancel-btn">Cancel</button>
         <button type="button" class="btn btn-danger" id="confirm-ok-btn">Reset Now</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== MODAL: AUDIO STUDIO ==================== -->
+  <div class="modal-backdrop" id="audio-modal" role="dialog" aria-modal="true" aria-labelledby="audio-modal-title" hidden>
+    <div class="modal-card glass-card audio-modal-card">
+      <div class="audio-modal-glow" id="audio-modal-glow" aria-hidden="true"></div>
+
+      <div class="audio-modal-head">
+        <div>
+          <h2 class="audio-modal-title" id="audio-modal-title">Audio Studio</h2>
+          <p class="audio-modal-sub">Original cinematic dark synthwave &amp; electronic SFX</p>
+        </div>
+        <button type="button" class="icon-btn icon-btn-sm" id="audio-modal-close-btn" aria-label="Close audio settings">
+          <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M18 6L6 18"/><path d="M6 6l12 12"/></svg>
+        </button>
+      </div>
+
+      <!-- Now Playing Card -->
+      <div class="now-playing-card" id="now-playing-card">
+        <div class="np-visual" aria-hidden="true">
+          <div class="eq-bars eq-bars-lg" id="modal-eq-bars">
+            <span></span><span></span><span></span><span></span><span></span>
+          </div>
+        </div>
+        <div class="np-info">
+          <span class="np-eyebrow" id="np-eyebrow">NOW PLAYING</span>
+          <strong class="np-title" id="np-track-title">Midnight Grid</strong>
+          <span class="np-status" id="np-track-status">Dark Synthwave • Gameplay</span>
+        </div>
+        <button type="button" class="np-play-btn" id="np-play-pause-btn" aria-label="Play or pause background music" title="Play / Pause Music">
+          <svg class="icon icon-play" viewBox="0 0 24 24" aria-hidden="true"><polygon points="6 4 20 12 6 20 6 4" fill="currentColor" stroke="none"/></svg>
+          <svg class="icon icon-pause" viewBox="0 0 24 24" aria-hidden="true"><rect x="6" y="4" width="4" height="16" rx="1" fill="currentColor" stroke="none"/><rect x="14" y="4" width="4" height="16" rx="1" fill="currentColor" stroke="none"/></svg>
+        </button>
+      </div>
+
+      <!-- Track Preview Selector -->
+      <div class="track-preview-group">
+        <span class="control-label">Soundtrack Preview</span>
+        <div class="track-pills" role="group" aria-label="Preview soundtrack moods">
+          <button type="button" class="track-pill active" data-preview-track="gameplay">Lounge</button>
+          <button type="button" class="track-pill" data-preview-track="victory">Victory</button>
+          <button type="button" class="track-pill" data-preview-track="defeat">Defeat</button>
+          <button type="button" class="track-pill" data-preview-track="draw">Draw</button>
+        </div>
+      </div>
+
+      <!-- Switches -->
+      <div class="audio-switches">
+        <button type="button" class="audio-toggle-row" id="audio-music-toggle" role="switch" aria-checked="true">
+          <span class="audio-toggle-meta">
+            <strong>Background Music</strong>
+            <span>Atmospheric synthwave &amp; result cues</span>
+          </span>
+          <span class="switch-track"><span class="switch-thumb"></span></span>
+        </button>
+
+        <button type="button" class="audio-toggle-row" id="audio-sfx-toggle" role="switch" aria-checked="true">
+          <span class="audio-toggle-meta">
+            <strong>Sound Effects</strong>
+            <span>Clicks, X/O marks, navigation &amp; fanfare</span>
+          </span>
+          <span class="switch-track"><span class="switch-thumb"></span></span>
+        </button>
+      </div>
+
+      <!-- Volume Sliders -->
+      <div class="audio-sliders">
+        <label class="slider-row" for="vol-master">
+          <span class="slider-top">
+            <span>Master Volume</span>
+            <strong id="vol-master-val">78%</strong>
+          </span>
+          <input type="range" id="vol-master" class="audio-slider" min="0" max="100" value="78" />
+        </label>
+
+        <label class="slider-row" for="vol-music">
+          <span class="slider-top">
+            <span>Music Volume</span>
+            <strong id="vol-music-val">62%</strong>
+          </span>
+          <input type="range" id="vol-music" class="audio-slider" min="0" max="100" value="62" />
+        </label>
+
+        <label class="slider-row" for="vol-sfx">
+          <span class="slider-top">
+            <span>SFX Volume</span>
+            <strong id="vol-sfx-val">85%</strong>
+          </span>
+          <input type="range" id="vol-sfx" class="audio-slider" min="0" max="100" value="85" />
+        </label>
+      </div>
+
+      <div class="audio-modal-footer">
+        <button type="button" class="btn btn-secondary btn-sm" id="audio-mute-all-btn">Mute All</button>
+        <span class="audio-license-note">100% original Web Audio synth • Saved locally</span>
       </div>
     </div>
   </div>

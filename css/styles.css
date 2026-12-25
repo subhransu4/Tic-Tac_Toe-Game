@@ -2719,3 +2719,496 @@ kbd {
     scroll-behavior: auto !important;
   }
 }
+
+/* ==========================================================================
+   CINEMATIC AUDIO INDICATOR, EQUALIZER & AUDIO STUDIO PANEL
+   ========================================================================== */
+
+/* Subtle ambient mood reaction when music is playing */
+body.audio-playing .bg-orb-1 {
+  animation: orbDrift 18s ease-in-out infinite alternate, orbAudioBreath 2.2s ease-in-out infinite alternate;
+}
+
+body.audio-playing[data-audio-mood="victory"] .bg-orb-1 {
+  background: radial-gradient(circle, rgba(16, 185, 129, 0.58), transparent 70%);
+}
+
+body.audio-playing[data-audio-mood="victory"] .bg-orb-2 {
+  background: radial-gradient(circle, rgba(56, 189, 248, 0.6), transparent 70%);
+}
+
+body.audio-playing[data-audio-mood="defeat"] .bg-orb-2 {
+  background: radial-gradient(circle, rgba(190, 24, 93, 0.42), transparent 70%);
+}
+
+body.audio-playing[data-audio-mood="draw"] .bg-orb-3 {
+  background: radial-gradient(circle, rgba(245, 158, 11, 0.36), transparent 70%);
+}
+
+@keyframes orbAudioBreath {
+  from { opacity: 0.38; }
+  to { opacity: 0.58; }
+}
+
+/* Navbar Animated Music Pill */
+.audio-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 9px;
+  height: 40px;
+  padding: 0 12px 0 10px;
+  border-radius: var(--radius-pill);
+  background: var(--bg-surface);
+  border: 1px solid var(--border-subtle);
+  color: var(--text-primary);
+  transition: all 0.22s var(--ease-out);
+  max-width: 190px;
+}
+
+.audio-pill:hover {
+  border-color: rgba(99, 102, 241, 0.48);
+  background: var(--bg-surface-hover);
+  transform: translateY(-1px);
+}
+
+.audio-pill.is-playing {
+  border-color: rgba(139, 92, 246, 0.46);
+  box-shadow: 0 0 20px -8px rgba(139, 92, 246, 0.7);
+}
+
+.audio-pill.is-muted {
+  opacity: 0.68;
+}
+
+.audio-pill-meta {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  line-height: 1.1;
+  min-width: 0;
+  text-align: left;
+}
+
+.audio-pill-title {
+  font-size: 0.74rem;
+  font-weight: 700;
+  color: var(--text-primary);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  max-width: 112px;
+}
+
+.audio-pill-status {
+  font-size: 0.62rem;
+  font-weight: 500;
+  color: var(--text-muted);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  max-width: 112px;
+}
+
+/* Animated Equalizer Bars */
+.eq-bars {
+  display: inline-flex;
+  align-items: flex-end;
+  gap: 2.5px;
+  height: 14px;
+  flex-shrink: 0;
+}
+
+.eq-bars span {
+  width: 2.5px;
+  height: 4px;
+  border-radius: 99px;
+  background: linear-gradient(180deg, #38bdf8 0%, #8b5cf6 100%);
+  transition: height 0.25s ease, opacity 0.25s ease;
+  opacity: 0.5;
+}
+
+.eq-bars.is-active span {
+  opacity: 1;
+  animation: eqPulse 0.9s ease-in-out infinite;
+}
+
+.eq-bars.is-active span:nth-child(1) { animation-delay: 0s; animation-duration: 0.78s; }
+.eq-bars.is-active span:nth-child(2) { animation-delay: 0.18s; animation-duration: 0.64s; }
+.eq-bars.is-active span:nth-child(3) { animation-delay: 0.34s; animation-duration: 0.88s; }
+.eq-bars.is-active span:nth-child(4) { animation-delay: 0.1s; animation-duration: 0.72s; }
+.eq-bars.is-active span:nth-child(5) { animation-delay: 0.26s; animation-duration: 0.82s; }
+
+.eq-bars-lg {
+  height: 26px;
+  gap: 4px;
+}
+
+.eq-bars-lg span {
+  width: 4px;
+  height: 6px;
+}
+
+@keyframes eqPulse {
+  0%, 100% { height: 28%; }
+  50% { height: 100%; }
+}
+
+/* Audio Studio Modal */
+.audio-modal-card {
+  max-width: 456px;
+  text-align: left;
+  padding: 24px 24px 20px;
+}
+
+.audio-modal-glow {
+  position: absolute;
+  top: -90px;
+  right: -60px;
+  width: 260px;
+  height: 220px;
+  border-radius: 50%;
+  filter: blur(72px);
+  opacity: 0.42;
+  pointer-events: none;
+  background: radial-gradient(circle, #6366f1, transparent 70%);
+  transition: background 0.5s ease;
+}
+
+.audio-modal-glow[data-mood="victory"] {
+  background: radial-gradient(circle, #10b981, transparent 70%);
+}
+
+.audio-modal-glow[data-mood="defeat"] {
+  background: radial-gradient(circle, #db2777, transparent 70%);
+}
+
+.audio-modal-glow[data-mood="draw"] {
+  background: radial-gradient(circle, #f59e0b, transparent 70%);
+}
+
+.audio-modal-head {
+  position: relative;
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 12px;
+  margin-bottom: 18px;
+}
+
+.audio-modal-title {
+  font-size: 1.28rem;
+  font-weight: 800;
+  letter-spacing: -0.025em;
+}
+
+.audio-modal-sub {
+  font-size: 0.8rem;
+  color: var(--text-secondary);
+  margin-top: 2px;
+}
+
+.icon-btn-sm {
+  width: 34px;
+  height: 34px;
+  border-radius: 10px;
+}
+
+/* Now Playing Card */
+.now-playing-card {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  padding: 14px;
+  border-radius: var(--radius-md);
+  background: var(--bg-input);
+  border: 1px solid var(--border-strong);
+  margin-bottom: 16px;
+}
+
+.np-visual {
+  width: 48px;
+  height: 48px;
+  border-radius: 14px;
+  background: linear-gradient(135deg, rgba(59, 130, 246, 0.2), rgba(139, 92, 246, 0.24));
+  border: 1px solid rgba(139, 92, 246, 0.35);
+  display: grid;
+  place-items: center;
+  flex-shrink: 0;
+}
+
+.np-info {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  flex: 1;
+  gap: 2px;
+}
+
+.np-eyebrow {
+  font-size: 0.62rem;
+  font-weight: 700;
+  letter-spacing: 0.1em;
+  color: var(--accent-cyan);
+}
+
+[data-theme="light"] .np-eyebrow {
+  color: #4f46e5;
+}
+
+.np-title {
+  font-size: 1rem;
+  font-weight: 800;
+  letter-spacing: -0.015em;
+}
+
+.np-status {
+  font-size: 0.74rem;
+  color: var(--text-secondary);
+}
+
+.np-play-btn {
+  width: 42px;
+  height: 42px;
+  border-radius: 50%;
+  background: var(--grad-primary);
+  color: #fff;
+  display: grid;
+  place-items: center;
+  box-shadow: 0 10px 22px -8px rgba(99, 102, 241, 0.8);
+  transition: transform 0.2s var(--ease-out), filter 0.2s ease;
+  flex-shrink: 0;
+}
+
+.np-play-btn:hover {
+  transform: scale(1.06);
+  filter: brightness(1.08);
+}
+
+.np-play-btn .icon {
+  width: 17px;
+  height: 17px;
+}
+
+.np-play-btn .icon-pause,
+.np-play-btn.is-playing .icon-play {
+  display: none;
+}
+
+.np-play-btn.is-playing .icon-pause {
+  display: block;
+}
+
+/* Preview Track Pills */
+.track-preview-group {
+  margin-bottom: 16px;
+}
+
+.track-pills {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 6px;
+}
+
+.track-pill {
+  padding: 8px 6px;
+  border-radius: 10px;
+  font-size: 0.76rem;
+  font-weight: 600;
+  color: var(--text-secondary);
+  background: var(--bg-input);
+  border: 1px solid var(--border-subtle);
+  transition: all 0.2s var(--ease-out);
+}
+
+.track-pill:hover {
+  color: var(--text-primary);
+  border-color: var(--border-strong);
+}
+
+.track-pill.active {
+  color: #fff;
+  background: var(--grad-primary);
+  border-color: transparent;
+  box-shadow: 0 6px 14px -6px rgba(99, 102, 241, 0.8);
+}
+
+/* Toggle Switches */
+.audio-switches {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  margin-bottom: 16px;
+}
+
+.audio-toggle-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 11px 14px;
+  border-radius: var(--radius-sm);
+  background: var(--bg-input);
+  border: 1px solid var(--border-subtle);
+  text-align: left;
+  transition: border-color 0.2s ease, background-color 0.2s ease;
+}
+
+.audio-toggle-row:hover {
+  border-color: var(--border-strong);
+}
+
+.audio-toggle-meta {
+  display: flex;
+  flex-direction: column;
+  gap: 1px;
+}
+
+.audio-toggle-meta strong {
+  font-size: 0.86rem;
+  font-weight: 600;
+}
+
+.audio-toggle-meta span {
+  font-size: 0.72rem;
+  color: var(--text-muted);
+}
+
+.switch-track {
+  position: relative;
+  width: 42px;
+  height: 24px;
+  border-radius: var(--radius-pill);
+  background: rgba(148, 163, 184, 0.24);
+  transition: background-color 0.22s var(--ease-out);
+  flex-shrink: 0;
+}
+
+.switch-thumb {
+  position: absolute;
+  top: 3px;
+  left: 3px;
+  width: 18px;
+  height: 18px;
+  border-radius: 50%;
+  background: #ffffff;
+  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.35);
+  transition: transform 0.22s var(--ease-spring);
+}
+
+.audio-toggle-row[aria-checked="true"] .switch-track {
+  background: var(--grad-primary);
+}
+
+.audio-toggle-row[aria-checked="true"] .switch-thumb {
+  transform: translateX(18px);
+}
+
+/* Volume Sliders */
+.audio-sliders {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  margin-bottom: 18px;
+}
+
+.slider-row {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.slider-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  font-size: 0.8rem;
+  color: var(--text-secondary);
+}
+
+.slider-top strong {
+  font-size: 0.78rem;
+  font-weight: 700;
+  color: var(--text-primary);
+  font-variant-numeric: tabular-nums;
+}
+
+.audio-slider {
+  -webkit-appearance: none;
+  appearance: none;
+  width: 100%;
+  height: 6px;
+  border-radius: var(--radius-pill);
+  background: linear-gradient(90deg, #3b82f6 0%, #8b5cf6 var(--pct, 70%), rgba(148, 163, 184, 0.2) var(--pct, 70%));
+  outline: none;
+  cursor: pointer;
+}
+
+.audio-slider::-webkit-slider-thumb {
+  -webkit-appearance: none;
+  appearance: none;
+  width: 16px;
+  height: 16px;
+  border-radius: 50%;
+  background: #ffffff;
+  border: 2px solid #8b5cf6;
+  box-shadow: 0 2px 10px rgba(99, 102, 241, 0.55);
+  transition: transform 0.15s ease;
+}
+
+.audio-slider::-webkit-slider-thumb:hover {
+  transform: scale(1.15);
+}
+
+.audio-slider::-moz-range-thumb {
+  width: 16px;
+  height: 16px;
+  border-radius: 50%;
+  background: #ffffff;
+  border: 2px solid #8b5cf6;
+  box-shadow: 0 2px 10px rgba(99, 102, 241, 0.55);
+  cursor: pointer;
+}
+
+.audio-modal-footer {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding-top: 12px;
+  border-top: 1px solid var(--border-subtle);
+}
+
+.audio-license-note {
+  font-size: 0.68rem;
+  color: var(--text-muted);
+  text-align: right;
+}
+
+/* Responsive tweaks for Audio Pill */
+@media (max-width: 920px) {
+  .audio-pill-meta {
+    display: none;
+  }
+
+  .audio-pill {
+    padding: 0 11px;
+    max-width: none;
+  }
+}
+
+@media (max-width: 420px) {
+  .track-pills {
+    grid-template-columns: repeat(2, 1fr);
+  }
+
+  .audio-modal-footer {
+    flex-direction: column;
+    align-items: stretch;
+    text-align: center;
+  }
+
+  .audio-license-note {
+    text-align: center;
+  }
+}

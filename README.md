@@ -29,8 +29,10 @@ Play it now at **[https://xoverse.vercel.app/](https://xoverse.vercel.app/)**
   - Automatically saves scores, preferences, streaks, and up to 60 match snapshots in `localStorage` (with graceful in-memory fallback if storage is unavailable).
   - Dedicated **Stats** view featuring an SVG outcome donut chart, AI difficulty breakdown, and PvP vs AI split.
   - Filterable **History** view with mini-board snapshots, win-line highlights, per-entry deletion, and clear-all confirmation.
-- **Audio & Accessibility**
-  - Procedural **Web Audio API** sound effects (move ticks, invalid move thud, win fanfare, draw chime, UI clicks) with instant mute/unmute toggle.
+- **Cinematic Synthwave Audio & Accessibility**
+  - Original procedural **Web Audio API** dark synthwave soundtrack (`Midnight Grid` gameplay lounge, `Neon Triumph` victory synth-pop, `Velvet Echoes` ambient defeat, `Static Horizon` draw cue) with mastering compressor, stereo plate reverb, and ping-pong delay.
+  - Individual futuristic electronic SFX for clicks, navigation, game start, `X`/`O` moves, invalid moves, wins, losses, draws, and restarts.
+  - Animated navbar equalizer pill & **Audio Studio** panel with separate **Master / Music / SFX** volume sliders, Music & SFX switches, soundtrack preview buttons, Mute All, and `localStorage` persistence.
   - Keyboard shortcuts: `1–9` to place marks, `R` for a new round, `M` to mute/unmute, and `Escape` to close modals.
   - Full ARIA roles/labels and `prefers-reduced-motion` support.
 - **Zero-Dependency Local Run**
@@ -51,15 +53,13 @@ Play it now at **[https://xoverse.vercel.app/](https://xoverse.vercel.app/)**
 
 ## Screenshots
 
-> Replace these placeholders with actual screenshots of your deployment.
-
 | Landing Screen (Dark) | Game Arena |
 | :---: | :---: |
-| ![Landing Screen Placeholder](./docs/screenshot-home.png) | ![Game Arena Placeholder](./docs/screenshot-arena.png) |
+| ![Landing Screen](./docs/screenshot-home.png) | ![Game Arena](./docs/screenshot-arena.png) |
 
 | Statistics Dashboard | Light Theme |
 | :---: | :---: |
-| ![Statistics Placeholder](./docs/screenshot-stats.png) | ![Light Theme Placeholder](./docs/screenshot-light.png) |
+| ![Statistics Dashboard](./docs/screenshot-stats.png) | ![Light Theme](./docs/screenshot-light.png) |
 
 ---
 
