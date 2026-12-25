@@ -1,6 +1,13 @@
 # TicTac Pro
 
+[![Live Demo](https://img.shields.io/badge/Live%20Demo-xoverse.vercel.app-6366f1?style=for-the-badge&logo=vercel&logoColor=white)](https://xoverse.vercel.app/)
+[![GitHub Repo](https://img.shields.io/badge/GitHub-Tic--Tac__Toe--Game-181717?style=for-the-badge&logo=github&logoColor=white)](https://github.com/subhransu4/Tic-Tac_Toe-Game)
+
 A modern, premium Tic-Tac-Toe web application crafted with a sleek SaaS-dashboard aesthetic, glassmorphism UI, animated SVG gameplay, an unbeatable **Minimax AI** engine (with alpha-beta pruning), procedural Web Audio sound effects, detailed match analytics, and full `localStorage` persistence — built with **zero frameworks** and **zero build steps**.
+
+### 🚀 Live Demo
+
+Play it now at **[https://xoverse.vercel.app/](https://xoverse.vercel.app/)**
 
 ---
 
@@ -123,6 +130,7 @@ No package manager, bundler, or backend server is required.
 ## Author
 
 **Subhransu**
+- Live Demo: [xoverse.vercel.app](https://xoverse.vercel.app/)
 - GitHub: [@subhransu4](https://github.com/subhransu4)
 - Repository: [Tic-Tac_Toe-Game](https://github.com/subhransu4/Tic-Tac_Toe-Game)
 
